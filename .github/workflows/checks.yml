@@ -17,4 +17,4 @@ jobs:
       - name: The committed app matches its sources
         run: git diff --exit-code -- Lapki.html index.html
       - name: Logic tests
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
