@@ -1,0 +1,9 @@
+# Dependencies and tool output
+node_modules/
+.firebase/
+*-debug.log
+.playwright-mcp/
+
+# Personal settings and family data that should never be published
+.claude/settings.local.json
+little-paws-backup-*.json

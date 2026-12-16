@@ -1,0 +1,20 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the single-file app
+        run: node build.mjs
+      - name: The committed app matches its sources
+        run: git diff --exit-code -- Lapki.html index.html
+      - name: Logic tests
+        run: node --test tests/

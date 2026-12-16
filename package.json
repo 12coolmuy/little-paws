@@ -1,0 +1,16 @@
+{
+  "name": "little-paws",
+  "version": "4.0.0",
+  "description": "A family task tracker with pixel-art kittens. One HTML file that works offline, with optional sync between devices.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/",
+    "check": "node build.mjs && node --test tests/",
+    "serve": "npx -y http-server -p 8765 -c-1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

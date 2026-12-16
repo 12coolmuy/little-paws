@@ -1,0 +1,13 @@
+rules_version = '2';
+// Little Paws stores each family as one document, readable and writable only by that family's own login.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /families/{familyId} {
+      allow read, delete: if request.auth != null && request.auth.uid == familyId;
+      allow create, update: if request.auth != null && request.auth.uid == familyId
+        && request.resource.data.keys().hasOnly(['schema', 'format', 'payload', 'size', 'updatedAt', 'by'])
+        && request.resource.data.format in ['gzip', 'json']
+        && (request.resource.data.payload is bytes || request.resource.data.payload is string);
+    }
+  }
+}

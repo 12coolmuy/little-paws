@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbf7ef">
+<meta name="description" content="Little Paws: a family task tracker where every finished task helps your own pixel-art pet grow.">
+<title>Little Paws — Pets and family tasks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2351415f'/%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.5' fill='%23ffe3b8'/%3E%3Ccircle cx='8.5' cy='13' r='2.6' fill='%23ffe3b8'/%3E%3Ccircle cx='13' cy='8.5' r='2.6' fill='%23ffe3b8'/%3E%3Ccircle cx='19' cy='8.5' r='2.6' fill='%23ffe3b8'/%3E%3Ccircle cx='23.5' cy='13' r='2.6' fill='%23ffe3b8'/%3E%3C/svg%3E">
+<script>
+  // Apply the saved theme before the page paints, so dark mode never flashes white.
+  try {
+    const saved = JSON.parse(localStorage.getItem("lapki.settings.v1") || "{}"), root = document.documentElement;
+    if (saved.theme === "dark" || saved.theme === "light") root.dataset.theme = saved.theme;
+    if (saved.bigText) root.classList.add("big-text");
+    if (saved.easyRead) root.classList.add("easy-read");
+    if (saved.calmVisuals) root.classList.add("calm-visuals");
+  } catch { /* Default look. */ }
+</script>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><span class="paw" aria-hidden="true"></span><span class="brand-name">Little Paws</span></div>
+  <nav id="tabs" class="nav" aria-label="Sections" hidden>
+    <button type="button" class="nav-btn" id="day-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span>Day</span></button>
+    <button type="button" class="nav-btn" id="month-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18M6 17v-5M10.5 17V7M15 17v-7.5M19.5 17V5"/></svg><span>Month</span></button>
+    <button type="button" class="nav-btn" id="shop-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5h14l-1.2 11.5H6.2L5 8.5z"/><path d="M9 8.5a3 3 0 0 1 6 0"/></svg><span>Shop</span></button>
+    <button type="button" class="nav-btn" id="rewards-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M12 9v11.5M3.5 13.5h17M12 9C10 5 6.5 5 6.5 7.2S9.5 9 12 9zm0 0c2-4 5.5-4 5.5-1.8S14.5 9 12 9z"/></svg><span>Rewards</span><span class="nav-badge" id="rewards-badge" hidden></span></button>
+    <button type="button" class="nav-btn" id="calm-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/></svg><span>Calm</span></button>
+    <button type="button" class="nav-btn" id="play-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.5" cy="13.5" r=".6"/></svg><span>Play</span></button>
+    <button type="button" class="nav-btn" id="parents-tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg><span>Grown-ups</span><span class="nav-badge" id="parents-badge" hidden></span></button>
+  </nav>
+  <div class="header-actions">
+    <button type="button" id="sync-chip" class="sync-chip" hidden aria-label="Sync status"><i aria-hidden="true"></i><span id="sync-text">Synced</span></button>
+    <button type="button" id="settings-button" class="icon-btn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="side-label">Settings</span></button>
+    <button type="button" id="family-button" class="family-btn" hidden aria-haspopup="dialog"><canvas class="avatar" id="family-avatar" width="32" height="26" aria-hidden="true"></canvas><span id="family-label">Family</span><span class="caret" aria-hidden="true">▾</span></button>
+  </div>
+</header>
+<main class="page" id="main">
+  <p id="storage-note" class="notice" role="status" hidden></p>
+
+  <section id="setup-view" class="welcome">
+    <div class="intro"><div><h1 id="setup-heading">Meet your pet</h1><p>Choose an animal, pick its colours and give it a name. Every task you finish helps it grow.</p></div></div>
+    <div class="grid setup">
+      <article class="card preview"><div class="canvas-frame"><canvas class="room" id="preview-cat" width="192" height="108" role="img" aria-label="Your pet sitting on a rug in a sunny room"></canvas></div>
+        <div class="pad"><h2 id="pet-preview-name">Peaches</h2><p class="muted" id="preview-coat">Ginger tabby</p></div></article>
+      <div class="card pad"><h2>Family profile</h2>
+        <form id="profile-form" class="form-stack">
+          <label class="field">Your name<input id="profile-name" required maxlength="30" autocomplete="off" placeholder="e.g. Alex"></label>
+          <fieldset><legend>Profile</legend><div class="choices">
+            <label class="choice"><input type="radio" name="role" value="child" checked><span>Child</span></label>
+            <label class="choice"><input type="radio" name="role" value="adult"><span>Parent</span></label>
+          </div></fieldset>
+          <label class="field">Pet’s name<input id="pet-name" required maxlength="24" value="Peaches" autocomplete="off"></label>
+          <fieldset><legend>Animal</legend><div class="coat-grid species-grid" id="species-grid"></div></fieldset>
+          <fieldset><legend>Coat</legend><div class="coat-grid" id="coat-grid"></div></fieldset>
+          <fieldset><legend>Eyes</legend><div class="choices eye-choices" id="eye-choices"></div></fieldset>
+          <label class="field"><span>Birthday <span class="optional">(optional — your pet will bake a cake)</span></span><input id="profile-birthday" type="date"></label>
+          <div class="row"><button type="button" id="setup-cancel" class="secondary" hidden>Back</button><button class="primary full" id="profile-submit">Create profile</button></div>
+          <button type="button" id="profile-delete" class="text-danger" hidden>Remove this profile</button>
+        </form>
+        <p class="muted setup-restore" id="setup-restore">Moving from another computer? <label class="file-link">Restore a backup<input type="file" id="setup-backup-file" accept="application/json,.json" class="visually-hidden"></label><span id="setup-sync-link" hidden> · <button type="button" class="file-link" id="setup-sync">Sign in to your family</button></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="day-view" hidden>
+    <div class="intro"><div><h1 id="greeting">Hello</h1><p id="today-label"></p></div>
+      <div class="chips"><span class="chip" id="season-chip"><i class="season-dot" aria-hidden="true"></i><span id="season-text"></span></span>
+        <span class="chip streak" id="streak-chip"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .8c1.1 3 4.4 4.6 4.4 8.6A4.4 4.4 0 0 1 3.6 9.6c0-2.4 1.4-3.6 2-5.4.8 1.2 1.3 2 2 2.3C8 5 7.6 2.6 8 .8z"/></svg><span id="streak-text"></span></span></div>
+    </div>
+    <div class="countdowns" id="countdowns"></div>
+    <div id="week-review" class="notice week-review" role="status" hidden></div>
+    <div id="celebration" class="notice celebrate" role="status" hidden><span id="celebration-text"></span></div>
+    <div id="inbox"></div>
+    <div id="welcome-back" class="notice welcome-back" role="status" hidden><span id="welcome-back-text"></span><button type="button" id="welcome-back-close" class="close" aria-label="Dismiss welcome message">×</button></div>
+    <div class="day-grid">
+      <article class="card pet-card">
+        <div class="pad"><div class="row wrap pet-info"><h2 id="day-pet-name"></h2><div class="pet-badges"><span class="level" id="pet-level"></span><span class="wallet" id="day-wallet"><i class="coin" aria-hidden="true"></i><span id="day-coins">0 coins</span></span></div></div></div>
+        <div class="canvas-frame"><canvas class="room" id="day-cat" width="192" height="108" role="img" aria-label="Your pet sitting on a rug"></canvas></div>
+        <div class="pad"><p class="pet-msg" id="pet-message" aria-live="polite"></p>
+          <div class="heart-line"><span id="heart-meter" class="hearts" aria-hidden="true"></span><span id="heart-count"></span></div>
+          <p class="unlock muted" id="next-unlock"></p>
+          <p class="quest-line" id="quest-line"></p>
+          <div class="goal-line" id="goal-line" hidden></div>
+          <div class="pet-controls"><button type="button" id="pet-button" class="secondary"><span aria-hidden="true">♡&nbsp;</span><span id="pet-button-label">Pet your kitten</span></button><button type="button" id="play-button" class="secondary"><span aria-hidden="true">●&nbsp;</span>Play with yarn</button><button type="button" id="trick-button" class="secondary">✨ Tricks</button><button type="button" id="photo-button" class="secondary"><span aria-hidden="true">📸&nbsp;</span>Photo</button><button type="button" id="decorate-button" class="secondary"><span aria-hidden="true">🛋️&nbsp;</span>Decorate</button></div>
+        </div>
+      </article>
+      <article class="card pad tasks-card">
+        <div class="row section-head wrap"><h2>Today’s tasks</h2><span id="done-label" class="muted" aria-live="polite"></span></div>
+        <div class="progress-track" aria-hidden="true"><div id="task-progress" class="progress-fill"></div></div>
+        <p class="reward-note" id="reward-note" role="status"><i class="coin" aria-hidden="true"></i><span id="reward-text">Finish all of today’s tasks to earn a coin.</span></p>
+        <div class="task-list" id="task-list"></div><p id="tasks-empty" class="muted" hidden>Add your first task for today.</p>
+        <div class="task-actions"><button type="button" id="focus-start" class="secondary focus-cta"><span aria-hidden="true">▶&nbsp;</span>Focus mode</button><button type="button" id="task-add" class="primary">＋ Add task</button></div>
+        <button type="button" class="file-link routine-link" id="routine-add">＋ Add a ready-made routine</button>
+      </article>
+      <article class="card pad checkin-card">
+        <div class="row wrap section-head"><h2>How are you feeling?</h2><button type="button" class="secondary small" id="highfive-button" hidden><span aria-hidden="true">✋&nbsp;</span>Send a high-five</button></div>
+        <div class="moods" id="mood-buttons" role="group" aria-label="Today’s mood"></div>
+        <p class="mood-reply" id="mood-reply" aria-live="polite"></p>
+        <div class="mood-help" id="mood-help"></div>
+      </article>
+      <article class="card pad week-card">
+        <div class="row wrap section-head"><h2>This week</h2><span id="week-summary" class="muted"></span></div>
+        <ol class="week" id="week-strip" aria-label="Tasks completed this week"></ol>
+        <div class="team-goal" id="team-goal"><div class="row wrap"><strong>Family goal this week</strong><span id="team-text" class="muted"></span></div>
+          <div class="progress-track" aria-hidden="true"><div id="team-fill" class="progress-fill team"></div></div></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="month-view" hidden>
+    <div class="intro"><div><h1>Monthly chart</h1><p id="scope-label"></p></div>
+      <div class="scope" role="group" aria-label="Whose tasks to show"><button type="button" id="scope-person" class="pill">My tasks</button><button type="button" id="scope-family" class="pill">Whole family</button></div>
+    </div>
+    <article class="card pad">
+      <div class="month-nav"><button type="button" class="square" id="prev-month" aria-label="Previous month">‹</button><h2 id="chart-month" class="month-title" aria-live="polite"></h2><button type="button" class="square" id="next-month" aria-label="Next month">›</button></div>
+      <div class="metrics"><div class="metric"><strong id="month-count">0</strong><span>tasks this month</span></div><div class="metric"><strong id="active-days">0</strong><span>active days</span></div><div class="metric"><strong id="best-day">0</strong><span id="best-day-label">best day</span></div></div>
+      <p class="muted">Tasks per day</p>
+      <div class="chart-key" aria-hidden="true"><span><i class="key-done"></i>Tasks done</span><span><i class="key-zero"></i>No tasks</span><span><i class="key-future"></i>Still to come</span></div>
+      <div class="chart-key" id="family-key" hidden></div>
+      <div class="chart-frame"><div class="chart-scale" aria-hidden="true"><span id="chart-max"></span><span>0</span></div>
+        <div class="plot" id="plot" role="group" aria-label="Tasks completed each day"></div></div>
+      <div class="detail"><div class="row wrap"><label for="detail-day"><strong>Tasks on this day</strong></label><select id="detail-day" class="detail-picker"></select></div>
+        <p id="detail-summary" class="muted day-caption" aria-live="polite"></p><p id="detail-extra" class="detail-extra"></p><p id="diary" class="diary"></p><ul class="detail-list" id="detail-list"></ul>
+      </div>
+    </article>
+    <div class="insight-grid">
+      <article class="card pad"><div class="row wrap section-head"><h2>Moods this month</h2></div><div class="mood-summary" id="mood-summary"></div></article>
+      <article class="card pad"><div class="row wrap section-head"><h2 id="year-heading">This year</h2><span class="muted" id="year-summary"></span></div><div class="heatmap-wrap"><div class="heatmap" id="heatmap" role="img"></div></div>
+        <div class="heat-key" aria-hidden="true"><span>Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>More</span></div></article>
+    </div>
+    <div class="insight-grid">
+      <article class="card pad"><div class="row wrap section-head"><h2 id="records-heading">Personal bests</h2></div><div class="records" id="records"></div></article>
+      <article class="card pad"><div class="row wrap section-head"><h2 id="album-heading">Sticker album</h2><span class="muted" id="album-summary"></span></div><div class="album" id="album"></div>
+        <p class="muted small-text album-hint">Every day you earn a coin, and every sparkle quest you finish, adds a sticker.</p></article>
+    </div>
+    <article class="card pad badges-card">
+      <div class="row wrap section-head"><h2 id="badge-heading">Badges</h2><span class="muted" id="badge-summary"></span></div>
+      <ul class="badges" id="badge-list"></ul>
+    </article>
+  </section>
+
+  <section id="shop-view" hidden>
+    <div class="intro"><div><h1>Pet shop</h1><p>Point at or tap a picture to try it on before you buy.</p></div>
+      <div class="chips"><button type="button" class="secondary small" id="shop-decorate">🛋️ Decorate the room</button><span class="chip" id="wardrobe-count"></span><span class="wallet" id="shop-wallet"><i class="coin" aria-hidden="true"></i><span id="shop-coins" aria-live="polite">0 coins</span></span></div>
+    </div>
+    <div class="grid shop-grid">
+      <article class="card shop-preview"><div class="pad"><h2 id="shop-pet-name"></h2><p class="shop-outfit" id="shop-outfit"></p><p class="try-note" id="try-note" aria-live="polite"></p></div>
+        <div class="canvas-frame"><canvas class="room" id="shop-cat" width="192" height="108" role="img" aria-label="Your pet’s outfit"></canvas></div>
+        <div class="pad outfit-pad"><ul class="outfit-slots" id="outfit-slots"></ul>
+          <div class="row wrap outfit-actions"><button type="button" class="secondary small" id="outfit-random">Surprise outfit</button><button type="button" class="secondary small" id="outfit-clear">Take everything off</button></div></div>
+      </article>
+      <article class="card pad" aria-label="Clothes and accessories"><div class="filters" id="shop-filters" role="group" aria-label="Show items"></div><div id="shop-items"></div><p class="shop-message" id="shop-message" role="status"></p></article>
+    </div>
+  </section>
+
+  <section id="rewards-view" hidden>
+    <div class="intro"><div><h1>Rewards</h1><p>Swap coins for real treats. A grown-up hands them over.</p></div>
+      <div class="chips"><button type="button" class="secondary small" id="manage-rewards">Manage rewards</button><span class="wallet" id="rewards-wallet"><i class="coin" aria-hidden="true"></i><span id="rewards-coins">0 coins</span></span></div>
+    </div>
+    <article class="card pad pending-card" id="pending-card" hidden>
+      <div class="row wrap section-head"><h2>Waiting for a grown-up</h2><span class="muted" id="pending-summary"></span></div>
+      <ul class="pending-list" id="pending-list"></ul>
+    </article>
+    <div class="reward-grid" id="reward-grid"></div>
+    <p class="muted empty-note" id="rewards-empty" hidden>No rewards yet. A grown-up can add some with “Manage rewards”.</p>
+    <article class="card pad history-card" id="history-card" hidden>
+      <div class="row wrap section-head"><h2>Enjoyed rewards</h2></div>
+      <ul class="pending-list" id="history-list"></ul>
+    </article>
+  </section>
+
+  <section id="calm-view" hidden>
+    <div class="intro"><div><h1>Calm corner</h1><p>Slow down with your pet: breathe together or focus on something important.</p></div>
+      <div class="chips"><span class="chip" id="calm-today"></span></div>
+    </div>
+    <div class="grid calm-grid">
+      <article class="card calm-card"><div class="canvas-frame calm-stage"><canvas class="room" id="calm-cat" width="192" height="108" role="img" aria-label="Your pet resting"></canvas><div class="breath-ring" id="breath-ring" aria-hidden="true"></div></div>
+        <div class="pad calm-status"><p class="calm-prompt" id="calm-prompt" aria-live="polite">Ready when you are.</p><p class="calm-timer" id="calm-timer">1:00</p></div></article>
+      <article class="card pad">
+        <div class="segmented calm-modes" role="group" aria-label="Activity"><button type="button" id="calm-mode-breathe" aria-pressed="true">Breathe</button><button type="button" id="calm-mode-focus" aria-pressed="false">Focus timer</button><button type="button" id="calm-mode-move" aria-pressed="false">Move</button><button type="button" id="calm-mode-pop" aria-pressed="false">Pop</button><button type="button" id="calm-mode-sounds" aria-pressed="false">Sounds</button></div>
+        <div id="breathe-panel" class="calm-panel"><p class="muted">Breathe in while the circle grows, and out while it shrinks. One minute is plenty.</p>
+          <div class="choices" role="group" aria-label="Length"><button type="button" class="choice-btn" data-breath="1" aria-pressed="true">1 minute</button><button type="button" class="choice-btn" data-breath="2" aria-pressed="false">2 minutes</button><button type="button" class="choice-btn" data-breath="3" aria-pressed="false">3 minutes</button></div></div>
+        <div id="focus-panel" class="calm-panel" hidden><p class="muted">Your pet naps beside you while you read, practise or do homework.</p>
+          <div class="choices" role="group" aria-label="Focus length"><button type="button" class="choice-btn" data-focus="5" aria-pressed="false">5 min</button><button type="button" class="choice-btn" data-focus="10" aria-pressed="true">10 min</button><button type="button" class="choice-btn" data-focus="15" aria-pressed="false">15 min</button><button type="button" class="choice-btn" data-focus="25" aria-pressed="false">25 min</button></div></div>
+        <div id="move-panel" class="calm-panel" hidden><p class="muted">A quick wiggle break wakes up the body and helps the brain focus again.</p><div class="break-card" id="calm-break"></div></div>
+        <div id="sounds-panel" class="calm-panel" hidden><p class="muted">Steady background sound can help busy brains settle or focus. Many kids like brown noise for homework.</p>
+          <div class="choices sound-choices" id="sound-choices" role="group" aria-label="Calm sounds"></div><p class="muted small-text" id="sound-status" aria-live="polite"></p></div>
+        <div id="pop-panel" class="calm-panel" hidden><p class="muted">Pop every bubble. It helps busy hands and busy brains settle.</p><div class="pop-grid" id="pop-grid" role="group" aria-label="Pop-it bubbles"></div><p class="muted small-text" id="pop-count"></p></div>
+        <div class="row wrap calm-actions"><button type="button" class="primary" id="calm-start">Start</button><button type="button" class="secondary" id="calm-stop" hidden>Stop</button></div>
+        <p class="muted calm-week" id="calm-week"></p>
+      </article>
+    </div>
+  </section>
+  <section id="play-view" hidden>
+    <div class="intro"><div><h1>Play time</h1><p>Little games with your pet. Just for fun: no coins, only personal bests.</p></div>
+      <div class="chips"><span class="chip" id="play-best"></span></div>
+    </div>
+    <article class="card pad play-lock" id="play-lock" hidden>
+      <canvas class="play-lock-pet" id="play-lock-pet" width="40" height="34" aria-hidden="true"></canvas>
+      <div><h2>First tasks, then play</h2><p id="play-lock-text"></p><button type="button" class="primary" id="play-lock-go">Go to my tasks</button></div>
+    </article>
+    <div id="play-area">
+      <div class="segmented play-modes" role="group" aria-label="Game"><button type="button" id="play-mode-catch" aria-pressed="true">🐟 Treat catch</button><button type="button" id="play-mode-peek" aria-pressed="false">📦 Peekaboo</button><button type="button" id="play-mode-match" aria-pressed="false">🃏 Memory match</button><button type="button" id="play-mode-pattern" aria-pressed="false">🐾 Paw pattern</button></div>
+      <article class="card pad play-card">
+        <p class="muted" id="play-help"></p>
+        <div id="catch-panel" class="play-panel"><canvas class="catch-canvas" id="catch-canvas" width="320" height="240" role="img" aria-label="Treat catch: your pet catching falling treats"></canvas></div>
+        <div id="peek-panel" class="play-panel" hidden><div class="peek-grid" id="peek-grid" role="group" aria-label="Boxes"></div></div>
+        <div id="match-panel" class="play-panel" hidden><div class="choices match-sizes" role="group" aria-label="Board size"><button type="button" class="choice-btn" data-pairs="4" aria-pressed="false">Easy</button><button type="button" class="choice-btn" data-pairs="6" aria-pressed="true">Normal</button><button type="button" class="choice-btn" data-pairs="8" aria-pressed="false">Hard</button></div><div class="match-grid" id="match-grid" role="group" aria-label="Memory cards"></div></div>
+        <div id="pattern-panel" class="play-panel" hidden><div class="pattern-pads" id="pattern-pads" role="group" aria-label="Paw pads"></div></div>
+        <p class="play-status" id="play-status" aria-live="polite"></p>
+        <div class="row wrap"><button type="button" class="primary" id="play-start">Start</button><button type="button" class="secondary" id="play-stop" hidden>Stop</button></div>
+      </article>
+    </div>
+  </section>
+  <section id="parents-view" hidden>
+    <div class="intro"><div><h1>Grown-ups</h1><p>How everyone is doing, which tasks are tricky, and how they’re feeling.</p></div>
+      <div class="chips parents-actions"><button type="button" class="secondary small" id="report-csv">Download report (CSV)</button><button type="button" class="secondary small" id="report-print">Print</button></div></div>
+    <article class="card pad checks-card help-card" id="help-card" hidden>
+      <div class="row wrap section-head"><h2>Help requests</h2><span class="muted">From focus mode</span></div>
+      <ul class="pending-list" id="help-list"></ul>
+    </article>
+    <article class="card pad checks-card" id="checks-card" hidden>
+      <div class="row wrap section-head"><h2>Grown-up checks</h2><span class="muted" id="checks-summary"></span></div>
+      <ul class="pending-list" id="checks-list"></ul>
+    </article>
+    <div class="parent-grid" id="parents-list"></div>
+    <article class="card pad events-card">
+      <div class="row wrap section-head"><h2>Countdowns</h2><span class="muted">Shown on everyone’s Day screen</span></div>
+      <ul class="pending-list" id="events-list"></ul>
+      <form class="event-form" id="event-form"><input id="event-emoji" maxlength="4" value="🎉" aria-label="Picture"><input id="event-title" maxlength="40" required placeholder="e.g. Trip to Grandma" aria-label="What’s happening"><input id="event-date" type="date" required aria-label="Date"><button class="primary small">Add countdown</button></form>
+    </article>
+  </section>
+  <p class="shortcuts" id="shortcuts" hidden>Keyboard:<kbd>D</kbd>Day<kbd>F</kbd>Focus<kbd>M</kbd>Month<kbd>S</kbd>Shop<kbd>R</kbd>Rewards<kbd>C</kbd>Calm<kbd>A</kbd>Play<kbd>G</kbd>Grown-ups<kbd>P</kbd>Pet<kbd>N</kbd>New task<kbd>O</kbd>Room</p>
+</main>
+</div>
+
+<dialog id="family-dialog" aria-labelledby="family-title"><div class="row"><h2 id="family-title">Family</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <div id="family-list"></div><button class="primary full" type="button" id="new-person">＋ Add profile</button>
+</dialog>
+<dialog id="task-dialog" aria-labelledby="task-heading"><div class="row"><h2 id="task-heading">New task</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <form class="form-stack" id="task-form">
+    <label class="field">Task name<input id="task-name" required maxlength="80" placeholder="e.g. Water the plants"></label>
+    <fieldset><legend>Repeat</legend><div class="choices repeat-choices">
+      <label class="choice"><input type="radio" name="repeat" value="once" checked><span>Just today</span></label>
+      <label class="choice"><input type="radio" name="repeat" value="daily"><span>Every day</span></label>
+      <label class="choice"><input type="radio" name="repeat" value="weekdays"><span>School days</span></label>
+      <label class="choice"><input type="radio" name="repeat" value="weekends"><span>Weekends</span></label>
+    </div></fieldset>
+    <fieldset><legend>Part of the day</legend><div class="choices repeat-choices">
+      <label class="choice"><input type="radio" name="when" value="any" checked><span>Any time</span></label>
+      <label class="choice"><input type="radio" name="when" value="morning"><span>Morning</span></label>
+      <label class="choice"><input type="radio" name="when" value="afternoon"><span>Afternoon</span></label>
+      <label class="choice"><input type="radio" name="when" value="evening"><span>Evening</span></label>
+    </div></fieldset>
+    <details class="task-more" id="task-more"><summary>Picture, timer, small steps and checks</summary>
+      <fieldset><legend>Picture</legend><div class="icon-choices" id="icon-choices"></div></fieldset>
+      <label class="field">Minutes for the focus timer <span class="optional">(optional)</span><input id="task-minutes" type="number" min="1" max="60" inputmode="numeric" placeholder="e.g. 10"></label>
+      <label class="field">Small steps <span class="optional">(optional, one per line)</span><textarea id="task-steps" rows="4" maxlength="400" placeholder="Get dressed&#10;Brush hair&#10;Pack school bag"></textarea></label>
+      <label class="field">Then… <span class="optional">(a little treat after this task)</span><input id="task-then" maxlength="50" autocomplete="off" placeholder="e.g. 15 minutes of drawing"></label>
+      <label class="check-row"><input type="checkbox" id="task-verify"> A grown-up checks this task</label>
+    </details>
+    <button class="primary" id="task-submit">Add</button>
+  </form>
+</dialog>
+<dialog id="archive-dialog" aria-labelledby="archive-title"><div class="row"><h2 id="archive-title">Remove task?</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <p class="muted" style="margin:12px 0 18px">Completed tasks will still appear in your chart.</p>
+  <div class="row"><button type="button" data-close class="secondary">Back</button><button type="button" class="primary" id="archive-yes">Remove task</button></div>
+</dialog>
+<dialog id="restore-dialog" aria-labelledby="restore-title"><div class="row"><h2 id="restore-title">Restore backup?</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <p class="muted" id="restore-text" style="margin:12px 0 18px"></p>
+  <div class="row"><button type="button" data-close class="secondary">Back</button><button type="button" class="primary" id="restore-yes">Restore</button></div>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="row"><h2 id="confirm-title">Are you sure?</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <p class="muted" id="confirm-text" style="margin:12px 0 18px"></p>
+  <div class="row"><button type="button" class="secondary" id="confirm-no">Back</button><button type="button" class="primary" id="confirm-yes">OK</button></div>
+</dialog>
+<dialog id="pin-dialog" aria-labelledby="pin-title"><div class="row"><h2 id="pin-title">Grown-ups only</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <form class="form-stack" id="pin-form"><p class="muted" id="pin-reason">Enter the parent PIN to continue.</p>
+    <label class="field">Parent PIN<input id="pin-input" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" type="password"></label>
+    <p class="form-error" id="pin-error" role="alert"></p>
+    <button class="primary">Continue</button></form>
+</dialog>
+<dialog id="highfive-dialog" aria-labelledby="highfive-title"><div class="row"><h2 id="highfive-title">Send a high-five</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <form class="form-stack" id="highfive-form">
+    <fieldset><legend>To</legend><div class="choices" id="highfive-people"></div></fieldset>
+    <fieldset><legend>Message</legend><div class="choices highfive-messages" id="highfive-messages"></div></fieldset>
+    <label class="field">Or write your own<input id="highfive-custom" maxlength="80" autocomplete="off" placeholder="e.g. Thanks for walking the dog!"></label>
+    <button class="primary">Send high-five</button>
+  </form>
+</dialog>
+<dialog id="reward-dialog" class="wide" aria-labelledby="reward-title"><div class="row"><h2 id="reward-title">Manage rewards</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <ul class="manage-list" id="manage-list"></ul>
+  <form class="form-stack reward-form" id="reward-form">
+    <h3 id="reward-form-title">Add a reward</h3>
+    <div class="reward-form-row"><label class="field emoji-field">Picture<input id="reward-emoji" maxlength="4" value="🎁" autocomplete="off"></label>
+      <label class="field">Reward<input id="reward-name" required maxlength="50" placeholder="e.g. Pick tonight’s movie" autocomplete="off"></label>
+      <label class="field price-field">Coins<input id="reward-price" type="number" min="1" max="99" value="3" required></label></div>
+    <div class="row"><button type="button" class="secondary" id="reward-cancel-edit" hidden>Cancel</button><button class="primary" id="reward-save">Add reward</button></div>
+  </form>
+</dialog>
+<dialog id="settings-dialog" class="wide" aria-labelledby="settings-title"><div class="row"><h2 id="settings-title">Settings</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <section class="settings-section"><h3>Look and sound</h3>
+    <div class="setting-row"><span>Theme</span><div class="segmented" role="group" aria-label="Theme"><button type="button" data-theme-choice="auto">Auto</button><button type="button" data-theme-choice="light">Light</button><button type="button" data-theme-choice="dark">Dark</button></div></div>
+    <label class="setting-row"><span>Sound effects</span><span class="switch"><input type="checkbox" id="sound-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+  </section>
+  <section class="settings-section"><h3>Comfort</h3>
+    <label class="setting-row"><span>Bigger text</span><span class="switch"><input type="checkbox" id="big-text-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row"><span>Easy-read letters<small class="muted block">A plainer font with more space between letters</small></span><span class="switch"><input type="checkbox" id="easy-read-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row"><span>Calm visuals<small class="muted block">No confetti and fewer animations, for easily overwhelmed kids</small></span><span class="switch"><input type="checkbox" id="calm-visuals-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row"><span>Read tasks aloud in focus mode</span><span class="switch"><input type="checkbox" id="read-aloud-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row"><span>Ask “who’s here?” when the app opens<small class="muted block">Handy on a shared tablet</small></span><span class="switch"><input type="checkbox" id="ask-who-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+  </section>
+  <section class="settings-section"><h3>Reminders</h3>
+    <label class="setting-row"><span>Remind us about unfinished tasks<small class="muted block">While Little Paws is open on this device</small></span><span class="switch"><input type="checkbox" id="reminder-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row" id="reminder-time-row"><span>Reminder time</span><input type="time" id="reminder-time" class="time-input" value="18:30"></label>
+  </section>
+  <section class="settings-section"><h3>Parent PIN</h3>
+    <p class="muted small-text" id="pin-status">No PIN set. Anyone can manage rewards and remove profiles.</p>
+    <div class="row wrap gap-row"><button type="button" class="secondary small" id="pin-set">Set a PIN</button><button type="button" class="secondary small" id="pin-clear" hidden>Remove PIN</button></div>
+    <label class="setting-row"><span>Mystery boxes in the shop<small class="muted block">Kids can swap coins they earned with tasks for a surprise exclusive. Boxes never repeat and always show their chances. No real money is ever involved.</small></span><span class="switch"><input type="checkbox" id="boxes-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+    <label class="setting-row"><span>First tasks, then play<small class="muted block">The Play games open only once all of today’s tasks are ticked.</small></span><span class="switch"><input type="checkbox" id="play-lock-toggle"><span class="switch-ui" aria-hidden="true"></span></span></label>
+  </section>
+  <section class="settings-section" id="sync-section"><h3>Sync between devices</h3>
+    <div id="sync-panel"></div>
+  </section>
+  <section class="settings-section"><h3>Backup</h3>
+    <p class="muted small-text">Save a backup file to keep your family safe or move it to another computer.</p>
+    <div class="row wrap gap-row"><button type="button" class="secondary small" id="backup-save">Save backup</button><label class="secondary small file-btn">Restore backup<input type="file" id="backup-file" accept="application/json,.json" class="visually-hidden"></label></div>
+  </section>
+  <p class="muted small-text about" id="about-text">Little Paws · made with love for families.</p>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-title"><div class="row"><h2 id="import-title">Bring your family along?</h2></div>
+  <p class="muted" id="import-text" style="margin:12px 0 18px"></p>
+  <div class="row"><button type="button" class="secondary" id="import-no">Start fresh</button><button type="button" class="primary" id="import-yes">Move family</button></div>
+</dialog>
+<dialog id="routine-dialog" class="wide" aria-labelledby="routine-title"><div class="row"><h2 id="routine-title">Ready-made routines</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <p class="muted small-text">Pick a routine to add its tasks, with timers and small steps already set up. Tasks you already have are skipped.</p>
+  <div class="routine-grid" id="routine-grid"></div>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-title"><div class="row"><h2 id="note-title">Leave a note</h2><button type="button" data-close class="close" aria-label="Close">×</button></div>
+  <form class="form-stack" id="note-form"><label class="field">A note for <span id="note-for"></span><textarea id="note-text" maxlength="140" rows="3" required placeholder="e.g. Remember your PE kit tomorrow!"></textarea></label>
+    <button class="primary">📌 Pin the note</button></form>
+</dialog>
+<dialog id="who-dialog" class="wide who-dialog" aria-labelledby="who-title"><h2 id="who-title">Who’s using Little Paws?</h2><div class="who-grid" id="who-grid"></div></dialog>
+<div id="focus-mode" class="focus-mode" role="dialog" aria-modal="true" aria-labelledby="focus-name" hidden>
+  <div class="focus-shell">
+    <header class="focus-head"><p class="focus-progress" id="focus-progress"></p>
+      <div class="focus-tools"><button type="button" class="secondary small" id="focus-read">🔊 Read to me</button><button type="button" class="secondary small" id="focus-sound">🎧 Sounds: off</button><button type="button" class="secondary small" id="focus-help">🙋 I need help</button></div>
+      <button type="button" class="close" id="focus-close" aria-label="Leave focus mode">×</button></header>
+    <div class="focus-body" id="focus-task-panel">
+      <div class="focus-visual">
+        <div class="time-timer" id="time-timer">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tt-face" cx="50" cy="50" r="48"/><circle class="tt-pie" id="tt-pie" cx="50" cy="50" r="24" pathLength="100" transform="rotate(-90 50 50)"/><circle class="tt-hub" cx="50" cy="50" r="8"/></svg>
+          <span class="tt-text" id="tt-text" role="timer" aria-live="off">5:00</span>
+        </div>
+        <div class="tt-lengths" role="group" aria-label="Timer length"><button type="button" class="choice-btn" data-minutes="2">2 min</button><button type="button" class="choice-btn" data-minutes="5">5 min</button><button type="button" class="choice-btn" data-minutes="10">10 min</button><button type="button" class="choice-btn" data-minutes="15">15 min</button></div>
+      </div>
+      <div class="focus-task">
+        <div class="focus-cat-frame canvas-frame"><canvas class="room" id="focus-cat" width="192" height="108" role="img" aria-label="Your pet working alongside you"></canvas></div>
+        <h2 class="focus-title"><span class="focus-icon" id="focus-icon" aria-hidden="true"></span><span id="focus-name"></span></h2>
+        <p class="focus-coach" id="focus-coach" aria-live="polite"></p>
+        <p class="focus-then" id="focus-then" hidden></p>
+        <ul class="focus-steps" id="focus-steps"></ul>
+      </div>
+    </div>
+    <div class="focus-body focus-break" id="focus-break-panel" hidden><div class="break-card" id="focus-break-card"></div></div>
+    <div class="focus-body focus-finished" id="focus-done-panel" hidden></div>
+    <footer class="focus-actions" id="focus-actions">
+      <button type="button" class="primary big" id="focus-done">✓ I did it!</button>
+      <button type="button" class="secondary" id="focus-more">+2 minutes</button>
+      <button type="button" class="secondary" id="focus-break">Wiggle break</button>
+      <button type="button" class="secondary" id="focus-skip">Skip for now</button>
+    </footer>
+    <p class="focus-next" id="focus-next"></p>
+  </div>
+</div>
+<dialog id="box-dialog" class="box-dialog" aria-labelledby="box-title">
+  <h2 id="box-title">Opening…</h2>
+  <div class="box-stage" id="box-stage"><canvas id="box-canvas" width="64" height="64" aria-hidden="true"></canvas><div class="box-burst" id="box-burst" aria-hidden="true"></div></div>
+  <p class="box-rarity" id="box-rarity"></p>
+  <p class="box-prize" id="box-prize" role="status" aria-live="polite"></p>
+  <p class="box-note" id="box-note"></p>
+  <div class="row wrap box-actions" id="box-actions" hidden><button type="button" class="primary" id="box-use">Wear it now</button><button type="button" class="secondary" id="box-close">Keep it for later</button></div>
+</dialog>
+<div id="room-mode" class="room-mode" role="dialog" aria-modal="true" aria-labelledby="room-title" hidden>
+  <div class="room-shell">
+    <header class="room-head"><div class="room-heading"><h2 id="room-title">Decorate the room</h2><p class="muted small-text">Tap a spot in the room, then pick something for it. Drag things to move them around.</p></div>
+      <span class="chip" id="room-count"></span><span class="wallet" id="room-wallet"><i class="coin" aria-hidden="true"></i><span id="room-coins" aria-live="polite">0 coins</span></span>
+      <button type="button" class="close" id="room-close" aria-label="Close the room designer">×</button></header>
+    <div class="room-body">
+      <div class="room-stage" id="room-stage">
+        <div class="room-canvas-wrap"><canvas class="room" id="room-cat" width="192" height="108" role="img" aria-label="Your pet’s room"></canvas><div class="spot-layer" id="spot-layer" role="group" aria-label="Spots in the room"></div></div>
+        <p class="try-note" id="room-try" aria-live="polite"></p>
+        <div class="room-tools"><button type="button" class="secondary small" id="room-shuffle">🎲 Surprise layout</button><button type="button" class="secondary small" id="room-reset">↺ Start over</button><button type="button" class="primary small" id="room-done">✓ Done</button></div>
+        <p class="room-note" id="room-note" role="status" aria-live="polite"></p>
+      </div>
+      <section class="room-catalogue" id="room-catalogue" aria-labelledby="room-list-title">
+        <div class="segmented room-tabs" role="group" aria-label="What to change"><button type="button" id="room-tab-decor" aria-pressed="true">Decorations</button><button type="button" id="room-tab-style" aria-pressed="false">Walls &amp; floor</button></div>
+        <h3 id="room-list-title">Left corner</h3><p class="muted small-text" id="room-list-hint"></p>
+        <div class="decor-list" id="room-items"></div>
+      </section>
+    </div>
+  </div>
+  <canvas id="drag-ghost" class="drag-ghost" width="64" height="64" aria-hidden="true" hidden></canvas>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<noscript><p class="notice">Turn on JavaScript in your browser to look after your pet and track tasks.</p></noscript>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>
